@@ -1965,6 +1965,11 @@ func (db *indexDB) searchMetricIDs(ctx context.Context, qt *querytracer.Tracer, 
 		})
 	}
 	wg.Wait()
+
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	for _, err := range errByDate {
 		if err != nil {
 			return nil, err
