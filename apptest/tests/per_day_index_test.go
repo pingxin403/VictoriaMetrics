@@ -50,11 +50,11 @@ type startSUTFunc func(name string, disablePerDayIndex bool) apptest.PrometheusW
 
 // testSearchWithDisabledPerDayIndex shows what search results to expect when
 // data is first inserted with per-day index enabled and then with per-day index
-// disabled.
-//
-// Data inserted with enabled per-day is not searchable with disabled per-day
-// index. And data inserted with disabled per-day index is not searchable with
-// per-day index enabled.
+// disabled:
+//   - Data inserted with enabled per-day is not searchable with disabled
+//     per-day index.
+//   - Data inserted with disabled per-day index is not searchable with enabled
+//     per-day index.
 func testSearchWithDisabledPerDayIndex(tc *apptest.TestCase, start startSUTFunc) {
 	t := tc.T()
 
@@ -97,7 +97,7 @@ func testSearchWithDisabledPerDayIndex(tc *apptest.TestCase, start startSUTFunc)
 		})
 	}
 
-	// Start SUT with enabled per-day index, insert sample1, and confirm it is
+	// Start SUT with enabled per-day index, insert metric1, and confirm it is
 	// searchable.
 	sut := start("with-per-day-index", false)
 	sample1 := []string{"metric1 111 1704067200000"} // 2024-01-01T00:00:00Z
@@ -116,7 +116,7 @@ func testSearchWithDisabledPerDayIndex(tc *apptest.TestCase, start startSUTFunc)
 	})
 
 	// Restart SUT with disabled per-day index. This will activate global index.
-	// Insert sample2, and confirm that sample2 is searchable but sample1 is
+	// Insert metric2, and confirm that metric2 is searchable but metric1 is
 	// not.
 	tc.StopPrometheusWriteQuerier(sut)
 	sut = start("without-per-day-index", true)
@@ -137,13 +137,14 @@ func testSearchWithDisabledPerDayIndex(tc *apptest.TestCase, start startSUTFunc)
 		},
 	})
 
-	// Global index is still in use. Insert sample1 but for a different date.
+	// Global index is still in use. Insert metric1 but for a different date
+	// (Jan 20th).
 	// Restart SUT with enabled per-day index and confirm that:
-	// - sample1 is searchable within the time range of Jan 1st
-	// - sample1 is not searchable within the time range of Jan 20th
-	// - sample1 is searchable within the time range of Jan 1st-20th (because
+	// - metric1 is searchable on Jan 1st
+	// - metric1 is not searchable on Jan 20th
+	// - metric1 is searchable within the time range of Jan 1st-20th (because
 	//   the metric1 metricID will be found in the per-day index for Jan 1st).
-	// - sample2 is not searchable.
+	// - metric2 is not searchable.
 	sample3 := []string{"metric1 333 1705708800000"} // 2024-01-20T00:00:00Z
 	sut.PrometheusAPIV1ImportPrometheus(t, sample3, apptest.QueryOpts{})
 	sut.ForceFlush(t)

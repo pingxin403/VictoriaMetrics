@@ -1766,7 +1766,7 @@ func (s *Storage) RegisterMetricNames(qt *querytracer.Tracer, mrs []MetricRow) {
 			// re-register time series. Eventually, the deleted TSID will be
 			// removed from the cache.
 
-			if !is.hasMetricID(lTSID.TSID.MetricID) {
+			if s.disablePerDayIndex && !is.hasMetricID(lTSID.TSID.MetricID) {
 				if err := mn.UnmarshalRaw(mr.MetricNameRaw); err != nil {
 					if firstWarn == nil {
 						firstWarn = fmt.Errorf("cannot unmarshal MetricNameRaw %q: %w", mr.MetricNameRaw, err)
@@ -1778,7 +1778,7 @@ func (s *Storage) RegisterMetricNames(qt *querytracer.Tracer, mrs []MetricRow) {
 				idb.createGlobalIndexes(&lTSID.TSID, mn)
 				seriesRepopulated++
 			}
-			if !is.hasDateMetricID(date, lTSID.TSID.MetricID) {
+			if !s.disablePerDayIndex && !is.hasDateMetricID(date, lTSID.TSID.MetricID) {
 				if err := mn.UnmarshalRaw(mr.MetricNameRaw); err != nil {
 					if firstWarn == nil {
 						firstWarn = fmt.Errorf("cannot unmarshal MetricNameRaw %q: %w", mr.MetricNameRaw, err)
