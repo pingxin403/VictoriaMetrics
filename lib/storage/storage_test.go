@@ -4497,6 +4497,7 @@ func TestStorageSwitchingBetweenGlobalAndPerDayIndexes(t *testing.T) {
 			mrs[i].Timestamp = tr.MinTimestamp + rand.Int63n(tr.MaxTimestamp-tr.MinTimestamp)
 			mrs[i].Value = float64(i)
 
+			mn.sortTags()
 			mns[i] = string(mn.Marshal(nil))
 		}
 		return mrs, mns

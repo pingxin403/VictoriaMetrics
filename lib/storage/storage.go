@@ -1788,6 +1788,7 @@ func (s *Storage) RegisterMetricNames(qt *querytracer.Tracer, mrs []MetricRow) {
 				}
 				mn.sortTags()
 				idb.createPerDayIndexes(date, &lTSID.TSID, mn)
+				seriesRepopulated++
 			}
 
 			continue

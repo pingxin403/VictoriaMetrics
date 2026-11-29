@@ -1953,10 +1953,14 @@ func (db *indexDB) searchMetricIDs(ctx context.Context, qt *querytracer.Tracer, 
 	metricIDsByDate := make([]*uint64set.Set, numDays)
 	errByDate := make([]error, numDays)
 	for day := range numDays {
+		if !beginConcurrentPerDaySearch(ctx) {
+			break
+		}
 		date := minDate + uint64(day)
 		qtChild := qtMultiDaySearch.NewChild("search metricIDs in per-day index on 1 day: filters=%s, date=%s, maxMetrics=%d", tfss, dateToString(date), maxMetrics)
 		wg.Go(func() {
 			defer qtChild.Done()
+			defer endConcurrentPerDaySearch()
 			metricIDsByDate[day], errByDate[day] = db.searchMetricIDsByDateAndFilters(ctx, qtChild, date, tfss, maxMetrics)
 		})
 	}
